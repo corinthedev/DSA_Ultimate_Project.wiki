@@ -16,50 +16,39 @@ Defines the object-oriented entity hierarchy used to represent characters, artif
 
 Abstract base class for all entities in the world.
 
-* **Properties:**
-  * `entity_id -> str`: Validated, nonempty, trimmed identifier.
-* **Static Validation Methods:**
-  * `validate_id(value: str, field_name: str) -> str`: Raises `TypeError` if not a `str`, or `ValueError` if empty or untrimmed.
-  * `validate_position(value: Position) -> Position`: Raises `TypeError` if not a `Position`; returns a copy.
-* **Abstract Methods:**
-  * `kind() -> str`: Returns the entity type name.
-  * `to_definition()`: Converts the entity into its corresponding API definition object.
-* **Equality:** Two entities are equal if they share the same exact class type and equal `to_definition()` outputs.
+| Member | Signature / Type | Description |
+| :--- | :--- | :--- |
+| `__init__` | `(self, entity_id: str) -> None` | Validates and stores `entity_id` in `__entity_id`. |
+| `entity_id` | `@property -> str` | Returns the validated entity identifier. |
+| `validate_id` | `@staticmethod (value: str, field_name: str) -> str` | Raises `TypeError` if not a `str`, or `ValueError` if empty or untrimmed. |
+| `validate_position` | `@staticmethod (value: Position) -> Position` | Raises `TypeError` if not a `Position`; returns a copy `Position(value.row, value.column)`. |
+| `kind` | `@abstractmethod (self) -> str` | Returns the entity type name. |
+| `to_definition` | `@abstractmethod (self)` | Converts the entity into its corresponding API definition object. |
+| `__eq__` | `(self, other: object) -> bool` | Checks exact class match and equality of `to_definition()`. |
+| `__repr__` | `(self) -> str` | Returns `"{kind}(id={entity_id!r})"`. |
+
+---
 
 ## `PositionedEntity` (`character.py`)
 
 Extends `WorldEntity` for entities placed at a specific grid coordinate.
 
-* **Properties:**
-  * `position -> Position`
-* **Methods:**
-  * `distance_to(other: Position) -> int`: Computes Manhattan distance to `other`.
-  * `is_adjacent_to(other: Position) -> bool`: Returns `True` if Manhattan distance is `1`.
+| Member | Signature / Type | Description |
+| :--- | :--- | :--- |
+| `__init__` | `(self, entity_id: str, position: Position) -> None` | Initializes `WorldEntity` and stores the validated `position` in `__position`. |
+| `position` | `@property -> Position` | Returns the entity's grid position. |
+| `distance_to` | `(self, other: Position) -> int` | Validates `other` and returns the Manhattan distance to it. |
+| `is_adjacent_to` | `(self, other: Position) -> bool` | Returns `True` if `distance_to(other) == 1`. |
+| `__repr__` | `(self) -> str` | Returns `"{kind}(id={entity_id!r}, position={position!r})"`. |
+
+---
 
 ## `Character` (`character.py`)
 
-Represents the controllable agent (`kind() -> "Character"`).
+Represents the controllable agent.
 
-* **Constructor:** `Character(agent_id: str)`
-* **Properties:** `agent_id -> str`
-* **Conversion:** `to_definition() -> CharacterDefinition`
-
-## `Artifact` (`artifact.py`)
-
-Represents a collectible score item (`kind() -> "Artifact"`).
-
-* **Constructor:** `Artifact(artifact_id: str, position: Position, value: int)`
-* **Properties:** `artifact_id -> str`, `value -> int`
-* **Methods:**
-  * `is_worth_collecting(extra_cost: int, deduction_rate: int) -> bool`: Returns `True` when `value > extra_cost * deduction_rate`.
-  * `to_definition() -> ArtifactDefinition`
-
-## `Enemy` (`enemy.py`)
-
-Represents a hazard on the grid (`kind() -> "Enemy"`).
-
-* **Constructor:** `Enemy(enemy_id: str, position: Position, encounter_penalty: int)`
-* **Properties:** `enemy_id -> str`, `encounter_penalty -> int`
-* **Methods:**
-  * `total_engagement_cost() -> int`: Returns `1 + encounter_penalty`.
-  * `to_definition() -> EnemyDefinition`
+| Member | Signature / Type | Description |
+| :--- | :--- | :--- |
+| `__init__` | `(self, agent_id: str) -> None` | Validates via `CharacterDefinition(agent_id)` and initializes `WorldEntity`. |
+| `agent_id` | `@property -> str` | Alias for `entity_id`. |
+| `kind` | `(self) -> str
